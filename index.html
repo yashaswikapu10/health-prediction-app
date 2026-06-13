@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIRA - Health Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header h1 span {
+            color: #f39c12;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        /* Content Area */
+        .content {
+            padding: 30px;
+        }
+
+        /* Add Button */
+        .btn-add {
+            display: inline-block;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(39,174,96,0.3);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39,174,96,0.4);
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+            transition: background 0.3s;
+        }
+
+        /* Remarks Column Special Styling */
+        td:nth-child(7) {
+            background: #fff3e0;
+            font-weight: 500;
+            color: #e67e22;
+        }
+
+        /* Action Buttons */
+        .btn-edit, .btn-delete {
+            display: inline-block;
+            padding: 6px 15px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 0.85em;
+            font-weight: 500;
+            margin: 0 3px;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #7f8c8d;
+        }
+
+        .empty-state p {
+            font-size: 1.2em;
+            margin-top: 15px;
+        }
+
+        /* Stats Bar */
+        .stats {
+            background: #ecf0f1;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .stats strong {
+            color: #2c3e50;
+        }
+
+        /* Custom Modal Dialog */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .modal-header span {
+            margin-right: 10px;
+        }
+
+        .modal-body {
+            padding: 25px;
+            color: #2c3e50;
+        }
+
+        .modal-body p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .patient-name {
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 1.2em;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            background: #ecf0f1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .modal-btn-confirm {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .modal-btn-confirm:hover {
+            background: #c0392b;
+            transform: scale(1.02);
+        }
+
+        .modal-btn-cancel {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #7f8c8d;
+            transform: scale(1.02);
+        }
+
+        /* Footer */
+        .footer {
+            background: #34495e;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 15px;
+            }
+            
+            th, td {
+                font-size: 0.85em;
+                padding: 8px 10px;
+            }
+            
+            .btn-edit, .btn-delete {
+                padding: 4px 10px;
+                font-size: 0.75em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 MIRA - <span>Medical Intelligence</span> Robotic Automation</h1>
+            <p>AI-Powered Health Prediction System | Smart Healthcare Analytics</p>
+        </div>
+
+        <div class="content">
+            <a href="/add" class="btn-add">➕ Add New Patient</a>
+            
+            <div class="stats">
+                📊 Total Patients: <strong>{{ patients|length }}</strong>
+            </div>
+
+            <div class="table-container">
+                {% if patients %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Glucose</th>
+                            <th>Haemoglobin</th>
+                            <th>Cholesterol</th>
+                            <th>🤖 AI Remarks</th>
+                            <th colspan="2">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr id="row-{{ patient[0] }}">
+                            <td>{{ patient[0] }}</td>
+                            <td><strong>{{ patient[1] }}</strong></td>
+                            <td>{{ patient[3] }}</td>
+                            <td>{{ patient[4] }} mg/dL</td>
+                            <td>{{ patient[5] }} g/dL</td>
+                            <td>{{ patient[6] }} mg/dL</td>
+                            <td>🧠 {{ patient[7] }}</td>
+                            <td><a href="/edit/{{ patient[0] }}" class="btn-edit">✏️ Edit</a></td>
+                            <td>
+                                <button class="btn-delete" onclick="showDeleteModal({{ patient[0] }}, '{{ patient[1] }}')">🗑️ Delete</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">
+                    <p>📭 No patients found. Click "Add New Patient" to get started.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>⚕️ Powered by AI/ML Predictive Analytics | Intelligent Healthcare Automation</p>
+            <p style="font-size: 0.85em; margin-top: 8px;">MIRA - Medical Intelligence Robotic Automation</p>
+        </div>
+    </div>
+
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>⚠️</span> Confirm Deletion
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <span id="patientName" class="patient-name"></span>?</p>
+                <p style="font-size: 0.9em; color: #7f8c8d; margin-top: 10px;">This action cannot be undone. All medical records and AI predictions for this patient will be permanently removed.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="hideDeleteModal()">Cancel</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmDelete()">Delete Permanently</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pendingDeleteId = null;
+
+        function showDeleteModal(patientId, patientName) {
+            pendingDeleteId = patientId;
+            document.getElementById('patientName').textContent = patientName;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+
+        function hideDeleteModal() {
+            pendingDeleteId = null;
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        function confirmDelete() {
+            if (pendingDeleteId !== null) {
+                window.location.href = '/delete/' + pendingDeleteId;
+            }
+        }
+
+        // Close modal if user clicks outside the modal content
+        window.onclick = function(event) {
+            const modal = document.getElementById('deleteModal');
+            if (event.target === modal) {
+                hideDeleteModal();
+            }
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                hideDeleteModal();
+            }
+        });
+    </script>
+</body>
+</html>
